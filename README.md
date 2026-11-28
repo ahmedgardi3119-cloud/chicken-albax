@@ -33,6 +33,8 @@ chicken-albax/
 │   ├── logo.webp        # full Chicken Albax logo (navbar badge and bucket)
 │   ├── logo-full.webp   # full logo, transparent background (navbar and footer)
 │   ├── platter.webp     # Al-Baik Special Platter photo, transparent background
+│   ├── hero.mp4         # looping hero background video (muted, no audio)
+│   ├── hero-poster.webp # first frame shown while the video loads
 │   ├── burger.webp      # crispy chicken burger photo, transparent background
 │   └── mascot.webp      # chicken mascot cut-out (hero yellow circle)
 ├── src/

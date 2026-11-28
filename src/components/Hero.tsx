@@ -7,8 +7,24 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-gradient-to-br from-brand-red via-brand-red to-brand-red-dark pt-24 pb-16 sm:pt-32 sm:pb-24"
+      className="relative overflow-hidden bg-brand-charcoal pt-24 pb-16 sm:pt-32 sm:pb-24"
     >
+      <video
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        poster="/hero-poster.webp"
+      >
+        <source src="/hero.mp4" type="video/mp4" />
+      </video>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/75 via-black/65 to-black/55"
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-brand-yellow/20 blur-3xl"
