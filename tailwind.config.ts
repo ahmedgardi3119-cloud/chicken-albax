@@ -16,6 +16,7 @@ const config: Config = {
       },
       fontFamily: {
         display: ["var(--font-display)", "Impact", "sans-serif"],
+        script: ["var(--font-script)", "cursive"],
         sans: ["var(--font-body)", "system-ui", "sans-serif"],
       },
       boxShadow: {

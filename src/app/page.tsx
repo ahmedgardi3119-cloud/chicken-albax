@@ -1,6 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import MenuSection from "@/components/MenuSection";
+import Highlights from "@/components/Highlights";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -11,7 +11,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <MenuSection />
+        <Highlights />
         <About />
         <Contact />
       </main>

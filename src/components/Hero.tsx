@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Clock, MapPin, Phone, Truck } from "lucide-react";
 import { SITE } from "@/data/site";
 import OpenStatus from "./OpenStatus";
@@ -40,7 +41,9 @@ export default function Hero() {
           <h1 className="mt-4 font-display text-6xl uppercase leading-[0.95] sm:text-7xl lg:text-8xl">
             Crispy.
             <br />
-            <span className="text-brand-yellow">Juicy.</span>
+            <span className="inline-block font-script text-brand-yellow normal-case leading-[1.2] tracking-normal">
+              Juicy.
+            </span>
             <br />
             Albax.
           </h1>
@@ -53,9 +56,9 @@ export default function Hero() {
             <a href={`tel:${SITE.phoneTel}`} className="btn btn-yellow">
               <Phone size={18} /> Order Now
             </a>
-            <a href="#menu" className="btn btn-outline">
+            <Link href="/menu" className="btn btn-outline">
               View Menu
-            </a>
+            </Link>
           </div>
 
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/90">
@@ -74,27 +77,21 @@ export default function Hero() {
           </ul>
         </div>
 
-        <div className="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center">
-          <div className="absolute inset-0 rounded-full bg-brand-yellow shadow-card" />
-          <div className="absolute inset-4 rounded-full border-4 border-dashed border-brand-red/40" />
-          <Image
-            src="/mascot.webp"
-            alt="Chicken Albax mascot"
-            width={289}
-            height={384}
-            priority
-            className="relative h-60 w-auto drop-shadow-[0_8px_12px_rgba(0,0,0,0.25)] sm:h-72"
-          />
-          <Image
-            src="/burger.webp"
-            alt=""
-            width={600}
-            height={609}
-            aria-hidden
-            className="absolute left-0 top-4 h-16 w-auto drop-shadow-[0_6px_8px_rgba(0,0,0,0.3)] sm:h-20"
-          />
-          <span className="absolute bottom-6 right-2 text-5xl sm:text-6xl" aria-hidden>🍟</span>
-          <span className="absolute -bottom-2 left-6 text-4xl sm:text-5xl" aria-hidden>🌯</span>
+        <div className="relative mx-auto flex w-full max-w-sm items-center justify-center">
+          <Link
+            href="/menu"
+            aria-label="Open the full menu and order online"
+            className="block rounded-full transition duration-300 hover:scale-105 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow active:scale-95"
+          >
+            <Image
+              src="/hero-logo.webp"
+              alt="Chicken Albax mascot. Tap to see the full menu and order."
+              width={432}
+              height={471}
+              priority
+              className="h-auto w-64 drop-shadow-[0_10px_16px_rgba(0,0,0,0.35)] sm:w-80"
+            />
+          </Link>
         </div>
       </div>
     </section>

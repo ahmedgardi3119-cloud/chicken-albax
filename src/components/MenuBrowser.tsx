@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Flame, Sparkles, Star } from "lucide-react";
-import { HIGHLIGHTS, MENU, type MenuItem } from "@/data/menu";
+import { Flame, Minus, Plus, Sparkles, Star } from "lucide-react";
+import { MENU, type MenuCategory, type MenuItem, type Price } from "@/data/menu";
+import { useCart } from "@/context/CartContext";
 import BucketIcon from "./BucketIcon";
 
 function VegDot({ veg }: { veg?: boolean }) {
@@ -24,10 +25,73 @@ function VegDot({ veg }: { veg?: boolean }) {
   );
 }
 
-function Row({ item, showDiet }: { item: MenuItem; showDiet: boolean }) {
+function Option({
+  categoryId,
+  item,
+  price,
+}: {
+  categoryId: string;
+  item: MenuItem;
+  price: Price;
+}) {
+  const { qtyOf, add, inc, dec } = useCart();
+  const key = `${categoryId}|${item.name}|${price.label ?? ""}`;
+  const qty = qtyOf(key);
+  const what = price.label ? `${item.name} (${price.label})` : item.name;
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      {price.label && (
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-white/50">
+          {price.label}
+        </span>
+      )}
+      {qty === 0 ? (
+        <button
+          type="button"
+          onClick={() =>
+            add({ key, name: item.name, label: price.label, price: price.amount })
+          }
+          aria-label={`Add ${what} to cart, ₹${price.amount}`}
+          className="inline-flex items-center gap-1.5 rounded-full bg-brand-yellow px-3 py-1.5 text-sm font-bold text-brand-charcoal transition hover:brightness-95 active:scale-95"
+        >
+          ₹{price.amount} <Plus size={14} />
+        </button>
+      ) : (
+        <div className="inline-flex items-center gap-2 rounded-full bg-brand-yellow px-1.5 py-1 text-brand-charcoal">
+          <button
+            type="button"
+            onClick={() => dec(key)}
+            aria-label={`Remove one ${what}`}
+            className="rounded-full p-1 hover:bg-black/10"
+          >
+            <Minus size={14} />
+          </button>
+          <span className="min-w-4 text-center text-sm font-bold">{qty}</span>
+          <button
+            type="button"
+            onClick={() => inc(key)}
+            aria-label={`Add one more ${what}`}
+            className="rounded-full p-1 hover:bg-black/10"
+          >
+            <Plus size={14} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Row({
+  category,
+  item,
+}: {
+  category: MenuCategory;
+  item: MenuItem;
+}) {
   return (
     <li className="flex items-start gap-3 rounded-xl bg-white/5 p-4">
-      {showDiet && <VegDot veg={item.veg} />}
+      {!category.hideDiet && <VegDot veg={item.veg} />}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h4 className="font-semibold text-white">{item.name}</h4>
@@ -52,93 +116,41 @@ function Row({ item, showDiet }: { item: MenuItem; showDiet: boolean }) {
             {item.note}
           </p>
         )}
-      </div>
-      <div className="flex shrink-0 flex-wrap justify-end gap-x-3 gap-y-1 text-right">
-        {item.prices.map((pr, i) => (
-          <div key={i} className="leading-tight">
-            {pr.label && (
-              <div className="text-[10px] uppercase tracking-wide text-white/50">
-                {pr.label}
-              </div>
-            )}
-            <div className="font-bold text-brand-yellow">₹{pr.amount}</div>
-          </div>
-        ))}
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+          {item.prices.map((pr, i) => (
+            <Option
+              key={`${pr.label ?? ""}-${i}`}
+              categoryId={category.id}
+              item={item}
+              price={pr}
+            />
+          ))}
+        </div>
       </div>
     </li>
   );
 }
 
-export default function MenuSection() {
+export default function MenuBrowser() {
   const [active, setActive] = useState(MENU[0].id);
   const category = MENU.find((c) => c.id === active) ?? MENU[0];
 
   return (
-    <section id="menu" className="bg-brand-charcoal py-16 sm:py-20">
+    <section className="pb-28 sm:pb-16">
       <div className="mx-auto max-w-6xl px-4">
-        <div className="text-center">
-          <p className="font-semibold uppercase tracking-widest text-brand-yellow">
-            Menu Highlights
-          </p>
-          <h2 className="section-title mt-2">What everyone is ordering</h2>
-        </div>
-
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {HIGHLIGHTS.map((h) => (
-            <li
-              key={h.name}
-              className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-red to-brand-red-dark p-5 shadow-card transition hover:-translate-y-1"
-            >
-              {h.tag && (
-                <span className="absolute right-3 top-3 rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-bold uppercase text-brand-charcoal">
-                  {h.tag}
-                </span>
-              )}
-              <div className="flex min-h-[3.5rem] items-center text-5xl" aria-hidden>
-                {h.emoji === "platter" ? (
-                  <Image
-                    src="/platter.webp"
-                    alt="Al-Baik Special Platter: popcorn, nuggets, strips, fries and two dips"
-                    width={467}
-                    height={371}
-                    className="h-28 w-auto drop-shadow-[0_6px_8px_rgba(0,0,0,0.3)]"
-                  />
-                ) : h.emoji === "burger" ? (
-                  <Image
-                    src="/burger.webp"
-                    alt="Crispy chicken burger"
-                    width={600}
-                    height={609}
-                    className="h-20 w-auto drop-shadow-[0_6px_8px_rgba(0,0,0,0.3)]"
-                  />
-                ) : h.emoji === "bucket" ? (
-                  <BucketIcon className="h-20 w-auto" />
-                ) : (
-                  h.emoji
-                )}
-              </div>
-              <h3 className="mt-3 font-display text-2xl uppercase tracking-wide">
-                {h.name}
-              </h3>
-              <p className="mt-1 text-sm text-white/85">{h.desc}</p>
-              <p className="mt-3 text-sm font-bold text-brand-yellow">
-                From ₹{h.from}
-              </p>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-16 text-center">
-          <h3 className="section-title text-brand-yellow">Full Menu</h3>
+        <div className="pt-6 text-center">
+          <h1 className="section-title text-brand-yellow">Full Menu</h1>
           <p className="mt-1 text-sm text-white/60">
-            Prices in ₹. Call us to confirm availability.
+            Prices in ₹. Tap + to add, then send your order on WhatsApp.
           </p>
         </div>
+      </div>
 
+      <div className="sticky top-[72px] z-30 mt-4 bg-brand-charcoal/95 py-3 backdrop-blur sm:top-20">
         <div
           role="tablist"
           aria-label="Menu categories"
-          className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
+          className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 sm:flex-wrap sm:justify-center sm:overflow-visible"
         >
           {MENU.map((c) => (
             <button
@@ -171,22 +183,20 @@ export default function MenuSection() {
             </button>
           ))}
         </div>
+      </div>
 
-        <div role="tabpanel" className="mt-8 space-y-8">
+      <div className="mx-auto max-w-6xl px-4">
+        <div role="tabpanel" className="mt-4 space-y-8">
           {category.groups.map((g, i) => (
             <div key={g.title ?? i}>
               {g.title && (
-                <h4 className="mb-3 font-display text-2xl uppercase tracking-wide text-brand-yellow">
+                <h2 className="mb-3 font-display text-2xl uppercase tracking-wide text-brand-yellow">
                   {g.title}
-                </h4>
+                </h2>
               )}
               <ul className="grid gap-3 md:grid-cols-2">
                 {g.items.map((item) => (
-                  <Row
-                    key={item.name}
-                    item={item}
-                    showDiet={!category.hideDiet}
-                  />
+                  <Row key={item.name} category={category} item={item} />
                 ))}
               </ul>
             </div>

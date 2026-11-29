@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Poppins } from "next/font/google";
+import { Bebas_Neue, Lobster, Poppins } from "next/font/google";
+import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 import { SITE } from "@/data/site";
 
@@ -7,6 +8,13 @@ const display = Bebas_Neue({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-display",
+});
+
+// same script face as "Chicken" in the logo
+const script = Lobster({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-script",
 });
 
 const body = Poppins({
@@ -99,7 +107,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${script.variable}`}>
       <body className="font-sans">
         <script
           type="application/ld+json"
@@ -109,7 +117,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }}
         />
-        {children}
+        <CartProvider>{children}</CartProvider>
       </body>
     </html>
   );

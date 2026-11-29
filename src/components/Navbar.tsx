@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Menu, Phone, X } from "lucide-react";
 import { SITE } from "@/data/site";
 
 const LINKS = [
-  { href: "#menu", label: "Menu" },
-  { href: "#about", label: "About" },
-  { href: "#contact", label: "Contact" },
+  { href: "/menu", label: "Menu" },
+  { href: "/#about", label: "About" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 export default function Navbar() {
@@ -17,8 +18,8 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-brand-charcoal/95 backdrop-blur">
       <nav className="mx-auto flex h-[72px] sm:h-20 max-w-6xl items-center justify-between gap-3 overflow-hidden px-3 sm:px-4">
-        <a
-          href="#top"
+        <Link
+          href="/#top"
           aria-label="Chicken Albax home"
           className="flex min-w-0 shrink items-center gap-2"
         >
@@ -30,17 +31,17 @@ export default function Navbar() {
             priority
             className="h-14 w-auto shrink-0 sm:h-16"
           />
-        </a>
+        </Link>
 
         <ul className="hidden items-center gap-8 md:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a
+              <Link
                 href={l.href}
                 className="text-sm font-semibold uppercase tracking-wide text-white/80 transition hover:text-brand-yellow"
               >
                 {l.label}
-              </a>
+              </Link>
             </li>
           ))}
           <li>
@@ -66,13 +67,13 @@ export default function Navbar() {
           <ul className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <a
+                <Link
                   href={l.href}
                   onClick={() => setOpen(false)}
                   className="block rounded-md px-3 py-3 font-semibold uppercase tracking-wide text-white/90 hover:bg-white/5"
                 >
                   {l.label}
-                </a>
+                </Link>
               </li>
             ))}
             <li className="pt-2">

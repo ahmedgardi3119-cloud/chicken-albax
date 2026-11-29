@@ -12,7 +12,8 @@ Official website for **Chicken Albax**, a fast-food restaurant in Mumbra, Thane 
 - Mobile-first, fully responsive design in red / yellow / charcoal
 - Hero with **Order Now** (tap-to-call) and **View Menu** CTAs
 - Live Open / Closed badge (IST)
-- Menu highlights grid and full tabbed menu (11 categories) with veg markers
+- Menu highlights grid on the home page; full tabbed menu (11 categories) on its own /menu page with veg markers
+- Add-to-cart and one-tap order to WhatsApp (message is prefilled with items and total)
 - About, hours and address section
 - Contact section with WhatsApp, Instagram, email and embedded Google Map
 - SEO metadata and schema.org structured data
@@ -33,6 +34,7 @@ chicken-albax/
 │   ├── logo.webp        # full Chicken Albax logo (navbar badge and bucket)
 │   ├── logo-full.webp   # full logo, transparent background (navbar and footer)
 │   ├── platter.webp     # Al-Baik Special Platter photo, transparent background
+│   ├── hero-logo.webp   # circle logo shown in the hero, links to /menu
 │   ├── hero.mp4         # looping hero background video (muted, no audio)
 │   ├── hero-poster.webp # first frame shown while the video loads
 │   ├── burger.webp      # crispy chicken burger photo, transparent background
@@ -41,6 +43,7 @@ chicken-albax/
 │   ├── app/
 │   │   ├── layout.tsx
 │   │   ├── page.tsx
+│   │   ├── menu/page.tsx    # full menu + cart + WhatsApp order
 │   │   ├── globals.css
 │   │   ├── icon.png         # favicon (chicken mascot from the logo)
 │   │   ├── robots.ts
@@ -49,11 +52,15 @@ chicken-albax/
 │   │   ├── Navbar.tsx
 │   │   ├── Hero.tsx
 │   │   ├── OpenStatus.tsx
-│   │   ├── MenuSection.tsx
+│   │   ├── Highlights.tsx   # home page highlight cards
+│   │   ├── MenuBrowser.tsx  # full menu with add-to-cart
+│   │   ├── CartBar.tsx      # cart drawer and WhatsApp order button
 │   │   ├── BucketIcon.tsx   # black paper bucket with the logo
 │   │   ├── About.tsx
 │   │   ├── Contact.tsx
 │   │   └── Footer.tsx
+│   ├── context/
+│   │   └── CartContext.tsx  # cart state (saved in the browser)
 │   └── data/
 │       ├── site.ts      # phone, address, hours, links
 │       └── menu.ts      # full menu and prices
