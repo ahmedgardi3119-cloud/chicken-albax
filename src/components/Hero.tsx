@@ -81,16 +81,19 @@ export default function Hero() {
           <Link
             href="/menu"
             aria-label="Open the full menu and order online"
-            className="block rounded-full transition duration-300 hover:scale-105 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow active:scale-95"
+            className="block text-center transition duration-300 hover:scale-105 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow active:scale-95"
           >
             <Image
               src="/hero-logo.webp"
               alt="Chicken Albax mascot. Tap to see the full menu and order."
-              width={432}
-              height={471}
+              width={452}
+              height={491}
               priority
               className="h-auto w-64 drop-shadow-[0_10px_16px_rgba(0,0,0,0.35)] sm:w-80"
             />
+            <span className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full border-2 border-black bg-brand-yellow px-5 py-2 text-sm font-extrabold uppercase tracking-wide text-black shadow-card sm:text-base">
+              Tap for Full Menu &amp; Order <span aria-hidden="true">&rarr;</span>
+            </span>
           </Link>
         </div>
       </div>
