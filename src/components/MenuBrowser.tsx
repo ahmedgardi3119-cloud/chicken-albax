@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Flame, Minus, Plus, Sparkles, Star } from "lucide-react";
 import { MENU, type MenuCategory, type MenuItem, type Price } from "@/data/menu";
@@ -133,6 +133,13 @@ function Row({
 
 export default function MenuBrowser() {
   const [active, setActive] = useState(MENU[0].id);
+
+  useEffect(() => {
+    const requestedCategory = new URLSearchParams(window.location.search).get("category");
+    if (requestedCategory && MENU.some((item) => item.id === requestedCategory)) {
+      setActive(requestedCategory);
+    }
+  }, []);
   const category = MENU.find((c) => c.id === active) ?? MENU[0];
 
   return (
