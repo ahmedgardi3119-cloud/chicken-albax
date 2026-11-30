@@ -90,7 +90,7 @@ function Row({
   item: MenuItem;
 }) {
   return (
-    <li className="flex items-start gap-3 rounded-xl bg-white/5 p-4">
+    <li className="group relative flex items-start gap-3 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.12] via-white/[0.065] to-white/[0.025] p-4 shadow-[0_8px_32px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/20 hover:from-white/[0.16] hover:shadow-[0_12px_36px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.2)]">
       {!category.hideDiet && <VegDot veg={item.veg} />}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
