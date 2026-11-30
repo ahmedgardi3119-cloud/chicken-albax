@@ -3,6 +3,16 @@ import Link from "next/link";
 import { HIGHLIGHTS } from "@/data/menu";
 import BucketIcon from "./BucketIcon";
 
+const HIGHLIGHT_CATEGORY = {
+  "Crispy Fried Chicken": "crispy",
+  "Chicken Cheeza": "pizza",
+  "Zinger & Crispy Burgers": "burgers",
+  "Loaded Wraps": "wraps",
+  "Cheesy Loaded Fries": "fries",
+  "Chicken Drumsticks": "crispy",
+  "Al-Baik Special Platter": "crispy",
+} as const;
+
 export default function Highlights() {
   return (
     <section id="highlights" className="bg-brand-charcoal py-16 sm:py-20">
@@ -18,7 +28,7 @@ export default function Highlights() {
           {HIGHLIGHTS.map((h) => (
             <li key={h.name}>
               <Link
-                href="/menu"
+                href={`/menu?category=${HIGHLIGHT_CATEGORY[h.name as keyof typeof HIGHLIGHT_CATEGORY]}`}
                 className="group relative block h-full overflow-hidden rounded-2xl bg-gradient-to-br from-brand-red to-brand-red-dark p-5 shadow-card transition hover:-translate-y-1"
               >
                 {h.tag && (
