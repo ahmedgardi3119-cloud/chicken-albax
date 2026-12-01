@@ -10,6 +10,7 @@ function buildMessage(
   total: number,
   name: string,
   address: string,
+  phone: string,
   note: string
 ): string {
   const rows = lines.map((l, i) => {
@@ -24,19 +25,39 @@ function buildMessage(
     `*Total: ₹${total}*`,
   ];
   const extra: string[] = [];
-  if (name.trim()) extra.push(`Name: ${name.trim()}`);
-  if (address.trim()) extra.push(`Address: ${address.trim()}`);
+  extra.push(`Name: ${name.trim()}`);
+  extra.push(`Phone: ${phone}`);
+  extra.push(`Address: ${address.trim()}`);
   if (note.trim()) extra.push(`Note: ${note.trim()}`);
-  if (extra.length) parts.push("", ...extra);
+  parts.push("", ...extra);
   return parts.join("\n");
 }
+
+/** Returns a clean 10-digit Indian mobile number, or null if invalid. */
+function cleanPhone(raw: string): string | null {
+  let d = raw.replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : null;
+}
+
+const FIELD =
+  "w-full rounded-lg bg-white/10 px-3 py-2 text-sm placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-brand-yellow";
 
 export default function CartBar() {
   const { lines, count, total, open, setOpen, inc, dec, remove, clear } =
     useCart();
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
+  const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  const [tried, setTried] = useState(false);
+
+  const nameOk = name.trim().length > 0;
+  const addressOk = address.trim().length > 0;
+  const phoneClean = cleanPhone(phone);
+  const phoneOk = phoneClean !== null;
+  const formOk = nameOk && addressOk && phoneOk;
 
   useEffect(() => {
     if (!open) return;
@@ -53,9 +74,9 @@ export default function CartBar() {
   }, [open, setOpen]);
 
   const href =
-    count > 0
+    count > 0 && formOk
       ? `${SITE.whatsapp}?text=${encodeURIComponent(
-          buildMessage(lines, total, name, address, note)
+          buildMessage(lines, total, name, address, phoneClean ?? phone, note)
         )}`
       : undefined;
 
@@ -163,29 +184,67 @@ export default function CartBar() {
 
                 <div className="space-y-3 border-t border-white/10 px-4 py-4">
                   <div className="grid gap-2">
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      maxLength={60}
-                      placeholder="Your name (optional)"
-                      className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-brand-yellow"
-                    />
-                    <textarea
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      maxLength={200}
-                      rows={2}
-                      placeholder="Delivery address (optional)"
-                      className="w-full resize-none rounded-lg bg-white/10 px-3 py-2 text-sm placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-brand-yellow"
-                    />
+                    <div>
+                      <input
+                        id="order-name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        maxLength={60}
+                        required
+                        autoComplete="name"
+                        aria-invalid={tried && !nameOk}
+                        placeholder="Your name *"
+                        className={FIELD}
+                      />
+                      {tried && !nameOk && (
+                        <p className="mt-1 text-xs text-red-400">Please enter your name.</p>
+                      )}
+                    </div>
+                    <div>
+                      <input
+                        id="order-phone"
+                        type="tel"
+                        inputMode="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        maxLength={16}
+                        required
+                        autoComplete="tel"
+                        aria-invalid={tried && !phoneOk}
+                        placeholder="Phone number * (10 digits)"
+                        className={FIELD}
+                      />
+                      {tried && !phoneOk && (
+                        <p className="mt-1 text-xs text-red-400">
+                          Please enter a valid 10-digit mobile number.
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <textarea
+                        id="order-address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        maxLength={200}
+                        rows={2}
+                        required
+                        autoComplete="street-address"
+                        aria-invalid={tried && !addressOk}
+                        placeholder="Delivery address *"
+                        className={`${FIELD} resize-none`}
+                      />
+                      {tried && !addressOk && (
+                        <p className="mt-1 text-xs text-red-400">Please enter your delivery address.</p>
+                      )}
+                    </div>
                     <input
                       type="text"
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       maxLength={200}
                       placeholder="Note, e.g. extra spicy (optional)"
-                      className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-brand-yellow"
+                      className={FIELD}
                     />
                   </div>
 
@@ -197,7 +256,19 @@ export default function CartBar() {
                   </div>
 
                   <a
-                    href={href}
+                    href={href ?? "#"}
+                    onClick={(e) => {
+                      if (!formOk) {
+                        e.preventDefault();
+                        setTried(true);
+                        const id = !nameOk
+                          ? "order-name"
+                          : !phoneOk
+                            ? "order-phone"
+                            : "order-address";
+                        document.getElementById(id)?.focus();
+                      }
+                    }}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn w-full bg-[#25D366] text-white shadow-card hover:brightness-95"
@@ -212,7 +283,7 @@ export default function CartBar() {
                     Clear cart
                   </button>
                   <p className="text-center text-[11px] text-white/40">
-                    Opens WhatsApp with your order. We confirm it there.
+                    Fields marked * are required. Opens WhatsApp with your order; we confirm it there.
                   </p>
                 </div>
               </>
