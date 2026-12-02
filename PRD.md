@@ -41,7 +41,7 @@ Chicken Albax is a fast-food restaurant in Mumbra, Thane serving crispy fried ch
 
 - **Primary:** Students and young adults (16–30) in Mumbra and nearby areas looking for affordable evening fast food.
 - **Secondary:** Families and groups ordering meals and buckets (Family Meal, Party Meal).
-- **Tertiary:** Delivery customers discovering the brand via Instagram, Zomato or Swiggy.
+- **Tertiary:** Delivery customers discovering the brand via Instagram, Zomato or Crisfood.
 
 Most visitors will arrive on a **mobile phone, on a mobile data connection**, so the site must be light and thumb-friendly.
 
@@ -100,7 +100,7 @@ Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 3 · Lucide Re
 ## 10. Content Notes and Assumptions
 
 - Menu prices were transcribed from the restaurant's printed menu. Items showing two prices under the Fries menu without a Small column (loaded fries and wedges) are shown as Medium / Large.
-- Zomato and Swiggy are mentioned on the printed menu but no store links were provided, so none are linked.
+- Zomato and Crisfood store links go in `src/data/site.ts` (`zomato`, `crisfood`); each button shows only when its URL is set.
 - Food photography is not included; add images under `public/` and extend the menu data when available.
 
 ## 11. Risks
@@ -113,6 +113,6 @@ Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 3 · Lucide Re
 
 ## 12. Roadmap
 
-- **v1.1:** Real photos, Zomato / Swiggy links, Google reviews widget.
+- **v1.1:** Real photos, live Google reviews widget.
 - **v1.2:** WhatsApp pre-filled order message with cart.
 - **v2.0:** Online ordering and payments.

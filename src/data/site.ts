@@ -20,6 +20,9 @@ export const SITE = {
   hours: "4:00 PM – 12:00 AM",
   days: "Monday to Sunday",
   priceRange: "₹400 – ₹600 for two",
+  /** Delivery app store pages. Paste the real store URL to show its button; leave "" to hide it. */
+  zomato: "" as string,
+  crisfood: "" as string,
   openHour: 16,
   closeHour: 24,
 } as const;

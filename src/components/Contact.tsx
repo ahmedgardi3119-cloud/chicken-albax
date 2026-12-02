@@ -1,4 +1,4 @@
-import { Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Bike, Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { MAPS_EMBED, MAPS_LINK, SITE } from "@/data/site";
 
 export default function Contact() {
@@ -28,6 +28,31 @@ export default function Contact() {
                 </p>
               </div>
             </a>
+
+            {(SITE.zomato || SITE.crisfood) && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {SITE.zomato && (
+                  <a
+                    href={SITE.zomato}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-3 rounded-2xl bg-[#E23744] p-4 text-sm font-bold uppercase tracking-wide text-white transition hover:brightness-110"
+                  >
+                    <Bike size={20} /> Order on Zomato
+                  </a>
+                )}
+                {SITE.crisfood && (
+                  <a
+                    href={SITE.crisfood}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-3 rounded-2xl bg-brand-yellow p-4 text-sm font-bold uppercase tracking-wide text-brand-charcoal transition hover:brightness-95"
+                  >
+                    <Bike size={20} /> Order on Crisfood
+                  </a>
+                )}
+              </div>
+            )}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <a

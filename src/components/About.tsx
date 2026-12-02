@@ -1,11 +1,16 @@
 import { Clock, IndianRupee, MapPin, Truck } from "lucide-react";
 import { SITE } from "@/data/site";
 
+const PLATFORMS = [
+  SITE.zomato && "Zomato",
+  SITE.crisfood && "Crisfood",
+].filter(Boolean) as string[];
+
 const FACTS = [
   { icon: MapPin, title: "Find us", body: SITE.addressLines.join(" ") },
   { icon: Clock, title: "Hours", body: `${SITE.hours} · ${SITE.days}` },
   { icon: IndianRupee, title: "Price range", body: SITE.priceRange },
-  { icon: Truck, title: "Delivery", body: "Free delivery. Also on Zomato and Swiggy." },
+  { icon: Truck, title: "Delivery", body: `Free delivery.${PLATFORMS.length ? ` Also on ${PLATFORMS.join(" and ")}.` : ""}` },
 ];
 
 export default function About() {
