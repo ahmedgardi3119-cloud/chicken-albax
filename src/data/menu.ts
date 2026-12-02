@@ -221,7 +221,7 @@ export const MENU: MenuCategory[] = [
   },
   {
     id: "fries",
-    label: "Friend's Fries",
+    label: "Fries & Wedges",
     emoji: "🍟",
     footnote:
       "Veg Cheesy Loaded, Chicken Cheesy Fries, Chicken Cheesy Loaded and all wedges are available in Medium and Large only.",

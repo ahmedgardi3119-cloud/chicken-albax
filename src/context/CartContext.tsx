@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { MENU } from "@/data/menu";
 
 export type CartLine = {
   key: string;
@@ -55,6 +56,20 @@ function isLine(v: unknown): v is CartLine {
   );
 }
 
+/** Keeps a saved cart honest: drops items no longer on the menu and refreshes prices. */
+function syncWithMenu(saved: CartLine[]): CartLine[] {
+  const current = new Map<string, number>();
+  for (const c of MENU)
+    for (const g of c.groups)
+      for (const it of g.items)
+        for (const pr of it.prices)
+          current.set(`${c.id}|${it.name}|${pr.label ?? ""}`, pr.amount);
+  return saved.flatMap((l) => {
+    const price = current.get(l.key);
+    return price === undefined ? [] : [{ ...l, price }];
+  });
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [open, setOpen] = useState(false);
@@ -66,7 +81,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) setLines(parsed.filter(isLine));
+        if (Array.isArray(parsed)) setLines(syncWithMenu(parsed.filter(isLine)));
       }
     } catch {
       /* ignore */
