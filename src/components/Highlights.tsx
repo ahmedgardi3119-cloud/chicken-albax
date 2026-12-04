@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HIGHLIGHTS } from "@/data/menu";
+import Reveal from "./Reveal";
 import BucketIcon from "./BucketIcon";
 
 const HIGHLIGHT_CATEGORY = {
@@ -17,16 +18,16 @@ export default function Highlights() {
   return (
     <section id="highlights" className="bg-brand-charcoal py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4">
-        <div className="text-center">
+        <Reveal className="text-center">
           <p className="font-semibold uppercase tracking-widest text-brand-yellow">
             Menu Highlights
           </p>
           <h2 className="section-title mt-2">What everyone is ordering</h2>
-        </div>
+        </Reveal>
 
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {HIGHLIGHTS.map((h) => (
-            <li key={h.name}>
+          {HIGHLIGHTS.map((h, i) => (
+            <Reveal as="li" key={h.name} delay={(i % 4) * 90} from="zoom">
               <Link
                 href={`/menu?category=${HIGHLIGHT_CATEGORY[h.name as keyof typeof HIGHLIGHT_CATEGORY]}`}
                 className="group relative block h-full overflow-hidden rounded-2xl bg-gradient-to-br from-brand-red to-brand-red-dark p-5 shadow-card transition hover:-translate-y-1"
@@ -37,7 +38,7 @@ export default function Highlights() {
                   </span>
                 )}
                 <div
-                  className="flex min-h-[3.5rem] items-center text-5xl"
+                  className="flex min-h-[3.5rem] items-center text-5xl group-hover:animate-wiggle"
                   aria-hidden
                 >
                   {h.emoji === "platter" ? (
@@ -70,15 +71,15 @@ export default function Highlights() {
                   From ₹{h.from}
                 </p>
               </Link>
-            </li>
+            </Reveal>
           ))}
         </ul>
 
-        <div className="mt-10 text-center">
+        <Reveal className="mt-10 text-center">
           <Link href="/menu" className="btn btn-yellow">
             View full menu &amp; order
           </Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

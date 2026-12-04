@@ -1,10 +1,12 @@
+import type { CSSProperties } from "react";
 import { Star } from "lucide-react";
+import Reveal from "./Reveal";
 import { MAPS_LINK } from "@/data/site";
 
 export default function Reviews() {
   return (
     <section id="reviews" className="bg-brand-charcoal py-16 sm:py-20">
-      <div className="mx-auto max-w-3xl px-4 text-center">
+      <Reveal className="mx-auto max-w-3xl px-4 text-center">
         <p className="font-semibold uppercase tracking-widest text-brand-yellow">
           Reviews
         </p>
@@ -14,7 +16,7 @@ export default function Reviews() {
           aria-hidden
         >
           {[0, 1, 2, 3, 4].map((i) => (
-            <Star key={i} size={28} fill="currentColor" />
+            <Star key={i} size={28} fill="currentColor" className="star" style={{ "--sd": `${300 + i * 140}ms` } as CSSProperties} />
           ))}
         </div>
         <p className="mt-4 text-white/80">
@@ -39,7 +41,7 @@ export default function Reviews() {
             Write a review
           </a>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

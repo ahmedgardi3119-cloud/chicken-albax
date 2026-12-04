@@ -1,4 +1,5 @@
 import { Bike, Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import Reveal from "./Reveal";
 import { MAPS_EMBED, MAPS_LINK, SITE } from "@/data/site";
 
 export default function Contact() {
@@ -14,15 +15,15 @@ export default function Contact() {
       />
       <div aria-hidden className="absolute inset-0 bg-black/75" />
       <div className="relative mx-auto max-w-6xl px-4">
-        <div className="text-center">
+        <Reveal className="text-center">
           <p className="font-semibold uppercase tracking-widest text-brand-yellow">
             Contact
           </p>
           <h2 className="section-title mt-2">Hungry? Call us now</h2>
-        </div>
+        </Reveal>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
-          <div className="space-y-4">
+          <Reveal from="left" className="space-y-4">
             <a
               href={`tel:${SITE.phoneTel}`}
               className="flex items-center gap-4 rounded-2xl bg-brand-red p-5 shadow-card transition hover:brightness-110"
@@ -108,9 +109,9 @@ export default function Contact() {
                 </span>
               </address>
             </a>
-          </div>
+          </Reveal>
 
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-card">
+          <Reveal from="right" delay={150} className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-card">
             <iframe
               title="Chicken Albax location map"
               src={MAPS_EMBED}
@@ -119,7 +120,7 @@ export default function Contact() {
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
             />
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

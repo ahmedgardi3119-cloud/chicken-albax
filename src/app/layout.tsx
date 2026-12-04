@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Lobster, Poppins } from "next/font/google";
+import ScrollEffects from "@/components/ScrollEffects";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 import { SITE } from "@/data/site";
@@ -109,6 +110,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${script.variable}`}>
       <body className="font-sans">
+        <noscript>
+          <style>{`.reveal,.reveal .star{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+        <ScrollEffects />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

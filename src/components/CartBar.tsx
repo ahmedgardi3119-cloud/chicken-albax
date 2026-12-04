@@ -91,7 +91,10 @@ export default function CartBar() {
         <ShoppingBag size={20} />
         <span>Cart</span>
         {count > 0 && (
-          <span className="rounded-full bg-brand-red px-2 py-0.5 text-xs font-bold text-white">
+          <span
+            key={count}
+            className="animate-bump rounded-full bg-brand-red px-2 py-0.5 text-xs font-bold text-white"
+          >
             {count} · ₹{total}
           </span>
         )}

@@ -12,7 +12,11 @@ export default function Hero() {
     >
       <video
         aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-transform"
+        style={{
+          transform:
+            "translate3d(0, min(calc(var(--sy, 0) * 0.2px), 32px), 0) scale(1.1)",
+        }}
         autoPlay
         muted
         loop
@@ -28,7 +32,7 @@ export default function Hero() {
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-brand-yellow/20 blur-3xl"
+        className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 animate-drift rounded-full bg-brand-yellow/20 blur-3xl"
       />
       <div
         aria-hidden
@@ -37,22 +41,45 @@ export default function Hero() {
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2">
         <div>
-          <OpenStatus />
+          <div className="animate-fade-up">
+            <OpenStatus />
+          </div>
           <h1 className="mt-4 font-display text-6xl uppercase leading-[0.95] sm:text-7xl lg:text-8xl">
-            <span className="inline-block translate-y-[0.14em]">Crispy.</span>
+            <span className="inline-block translate-y-[0.14em]">
+              <span
+                className="inline-block animate-fade-up"
+                style={{ animationDelay: "150ms" }}
+              >
+                Crispy.
+              </span>
+            </span>
             <br />
-            <span className="inline-block font-script text-brand-yellow normal-case leading-[1.2] tracking-normal">
+            <span
+              className="inline-block animate-fade-up font-script text-brand-yellow normal-case leading-[1.2] tracking-normal"
+              style={{ animationDelay: "350ms" }}
+            >
               Juicy.
             </span>
             <br />
-            Albax.
+            <span
+              className="inline-block animate-fade-up"
+              style={{ animationDelay: "550ms" }}
+            >
+              Albax.
+            </span>
           </h1>
-          <p className="mt-5 max-w-md text-base text-white/90 sm:text-lg">
+          <p
+            className="mt-5 max-w-md animate-fade-up text-base text-white/90 sm:text-lg"
+            style={{ animationDelay: "750ms" }}
+          >
             Crispy fried chicken, stacked burgers, loaded fries and the famous
             Chicken Cheeza, freshly made in Mumbra every evening.
           </p>
 
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div
+            className="mt-7 flex animate-fade-up flex-wrap gap-3"
+            style={{ animationDelay: "900ms" }}
+          >
             <a href={`tel:${SITE.phoneTel}`} className="btn btn-yellow">
               <Phone size={18} /> Order Now
             </a>
@@ -61,7 +88,10 @@ export default function Hero() {
             </Link>
           </div>
 
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/90">
+          <ul
+            className="mt-8 flex animate-fade-up flex-wrap gap-x-6 gap-y-2 text-sm text-white/90"
+            style={{ animationDelay: "1050ms" }}
+          >
             <li className="flex items-center gap-2">
               <Clock size={16} className="text-brand-yellow" />
               {SITE.hours}, daily
@@ -77,7 +107,11 @@ export default function Hero() {
           </ul>
         </div>
 
-        <div className="relative mx-auto flex w-full max-w-sm items-center justify-center">
+        <div
+          className="relative mx-auto flex w-full max-w-sm items-center justify-center will-change-transform"
+          style={{ transform: "translate3d(0, calc(var(--sy, 0) * -0.08px), 0)" }}
+        >
+          <div className="animate-pop-in" style={{ animationDelay: "300ms" }}>
           <Link
             href="/menu"
             aria-label="Open the full menu and order online"
@@ -90,12 +124,13 @@ export default function Hero() {
               height={1020}
               unoptimized
               priority
-              className="h-auto w-64 drop-shadow-[0_10px_16px_rgba(0,0,0,0.35)] sm:w-80"
+              className="h-auto w-64 animate-float drop-shadow-[0_10px_16px_rgba(0,0,0,0.35)] sm:w-80"
             />
-            <span className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full border-2 border-black bg-brand-yellow px-5 py-2 text-sm font-extrabold uppercase tracking-wide text-black shadow-card sm:text-base">
+            <span className="mx-auto mt-4 flex w-fit animate-pulse-ring items-center gap-2 rounded-full border-2 border-black bg-brand-yellow px-5 py-2 text-sm font-extrabold uppercase tracking-wide text-black shadow-card sm:text-base">
               Tap for Full Menu &amp; Order <span aria-hidden="true">&rarr;</span>
             </span>
           </Link>
+          </div>
         </div>
       </div>
     </section>
