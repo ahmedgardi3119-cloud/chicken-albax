@@ -39,7 +39,7 @@ export default function Hero() {
         <div>
           <OpenStatus />
           <h1 className="mt-4 font-display text-6xl uppercase leading-[0.95] sm:text-7xl lg:text-8xl">
-            Crispy.
+            <span className="inline-block translate-y-[0.14em]">Crispy.</span>
             <br />
             <span className="inline-block font-script text-brand-yellow normal-case leading-[1.2] tracking-normal">
               Juicy.
@@ -86,8 +86,9 @@ export default function Hero() {
             <Image
               src="/hero-logo.webp"
               alt="Chicken Albax mascot. Tap to see the full menu and order."
-              width={452}
-              height={491}
+              width={1020}
+              height={1020}
+              unoptimized
               priority
               className="h-auto w-64 drop-shadow-[0_10px_16px_rgba(0,0,0,0.35)] sm:w-80"
             />

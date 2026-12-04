@@ -3,8 +3,17 @@ import { MAPS_EMBED, MAPS_LINK, SITE } from "@/data/site";
 
 export default function Contact() {
   return (
-    <section id="contact" className="bg-brand-charcoal py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4">
+    <section
+      id="contact"
+      className="relative overflow-hidden bg-brand-charcoal py-16 sm:py-20"
+    >
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: "url(/contact-bg.webp)" }}
+      />
+      <div aria-hidden className="absolute inset-0 bg-black/75" />
+      <div className="relative mx-auto max-w-6xl px-4">
         <div className="text-center">
           <p className="font-semibold uppercase tracking-widest text-brand-yellow">
             Contact
