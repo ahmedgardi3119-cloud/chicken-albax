@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Flame, Minus, Plus, Sparkles, Star } from "lucide-react";
 import { MENU, type MenuCategory, type MenuItem, type Price } from "@/data/menu";
 import { useCart } from "@/context/CartContext";
+import BucketIcon from "./BucketIcon";
 
 function VegDot({ veg }: { veg?: boolean }) {
   return (
@@ -129,21 +131,23 @@ function Row({
   );
 }
 
-const TAB_PHOTOS: Record<string, string> = {
-  crispy: "/tabs/crispy.webp",
-  burgers: "/tabs/burgers.webp",
-  pizza: "/tabs/pizza.webp",
-  wraps: "/tabs/wraps.webp",
-  fries: "/tabs/fries.webp",
-  meals: "/tabs/meals.webp",
-  buckets: "/tabs/buckets.webp",
-  sandwich: "/tabs/sandwich.webp",
-  shakes: "/tabs/shakes.webp",
-  dips: "/tabs/dips.webp",
+/** Full-page photo shown behind the menu for each category (momos has none yet). */
+const BG_PHOTOS: Record<string, string> = {
+  crispy: "/menu-bg/crispy.webp",
+  burgers: "/menu-bg/burgers.webp",
+  pizza: "/menu-bg/pizza.webp",
+  wraps: "/menu-bg/wraps.webp",
+  fries: "/menu-bg/fries.webp",
+  meals: "/menu-bg/meals.webp",
+  buckets: "/menu-bg/buckets.webp",
+  sandwich: "/menu-bg/sandwich.webp",
+  shakes: "/menu-bg/shakes.webp",
+  dips: "/menu-bg/dips.webp",
 };
 
 export default function MenuBrowser() {
   const [active, setActive] = useState(MENU[0].id);
+  const [seen, setSeen] = useState<string[]>([MENU[0].id]);
 
   useEffect(() => {
     const requestedCategory = new URLSearchParams(window.location.search).get("category");
@@ -151,10 +155,30 @@ export default function MenuBrowser() {
       setActive(requestedCategory);
     }
   }, []);
+  useEffect(() => {
+    setSeen((s) => (s.includes(active) ? s : [...s, active]));
+  }, [active]);
   const category = MENU.find((c) => c.id === active) ?? MENU[0];
 
   return (
     <section className="pb-28 sm:pb-16">
+      {/* Category photo behind the whole page, cross-fades when the tab changes */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+        {seen.map(
+          (id) =>
+            BG_PHOTOS[id] && (
+              <div
+                key={id}
+                className={`absolute inset-0 bg-cover bg-center transition-opacity duration-500 ${
+                  id === active ? "opacity-100" : "opacity-0"
+                }`}
+                style={{ backgroundImage: `url(${BG_PHOTOS[id]})` }}
+              />
+            ),
+        )}
+        <div className="absolute inset-0 bg-brand-charcoal/80" />
+      </div>
+
       <div className="mx-auto max-w-6xl px-4">
         <div className="pt-6 text-center">
           <h1 className="section-title text-brand-yellow">Full Menu</h1>
@@ -164,53 +188,42 @@ export default function MenuBrowser() {
         </div>
       </div>
 
-      <div className="sticky top-[72px] z-30 mt-4 bg-brand-charcoal/95 py-3 backdrop-blur sm:top-20">
+      <div className="sticky top-[72px] z-30 mt-4 bg-brand-charcoal/80 py-3 backdrop-blur sm:top-20">
         <div
           role="tablist"
           aria-label="Menu categories"
           className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 sm:flex-wrap sm:justify-center sm:overflow-visible"
         >
-          {MENU.map((c) => {
-            const photo = TAB_PHOTOS[c.id];
-            const on = active === c.id;
-            return (
-              <button
-                key={c.id}
-                role="tab"
-                aria-selected={on}
-                onClick={() => setActive(c.id)}
-                style={
-                  photo
-                    ? {
-                        backgroundImage: `linear-gradient(rgba(0,0,0,${
-                          on ? 0.35 : 0.6
-                        }), rgba(0,0,0,${on ? 0.45 : 0.7})), url(${photo})`,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
-                      }
-                    : undefined
-                }
-                className={`inline-flex h-12 shrink-0 items-center whitespace-nowrap rounded-full px-5 text-sm font-bold transition ${
-                  photo
-                    ? `text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)] ${
-                        on
-                          ? "ring-2 ring-brand-yellow ring-offset-2 ring-offset-brand-charcoal"
-                          : "ring-1 ring-white/25 hover:ring-white/60"
-                      }`
-                    : on
-                      ? "bg-brand-yellow text-brand-charcoal"
-                      : "bg-white/10 text-white hover:bg-white/20"
-                }`}
-              >
-                {!photo && (
-                  <span className="mr-1" aria-hidden>
-                    {c.emoji}
-                  </span>
-                )}
-                {c.label}
-              </button>
-            );
-          })}
+          {MENU.map((c) => (
+            <button
+              key={c.id}
+              role="tab"
+              aria-selected={active === c.id}
+              onClick={() => setActive(c.id)}
+              className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${
+                active === c.id
+                  ? "bg-brand-yellow text-brand-charcoal"
+                  : "bg-white/10 text-white hover:bg-white/20"
+              }`}
+            >
+              {c.emoji === "bucket" ? (
+                <BucketIcon className="-my-1 mr-1.5 h-7 w-auto" />
+              ) : c.emoji === "burger" ? (
+                <Image
+                  src="/burger.webp"
+                  alt=""
+                  width={600}
+                  height={609}
+                  className="-my-1 mr-1.5 h-7 w-auto"
+                />
+              ) : (
+                <span className="mr-1" aria-hidden>
+                  {c.emoji}
+                </span>
+              )}
+              {c.label}
+            </button>
+          ))}
         </div>
       </div>
 
