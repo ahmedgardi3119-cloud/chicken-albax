@@ -1,4 +1,4 @@
-# Chicken Albax 🍗
+# Chicken Albax
 
 Official website for **Chicken Albax**, a fast-food restaurant in Mumbra, Thane serving crispy fried chicken, burgers, wraps, shawarma, loaded fries and the Special Albax Platter.
 
