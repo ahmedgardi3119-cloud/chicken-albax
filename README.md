@@ -19,6 +19,7 @@ Official website for **Chicken Albax**, a fast-food restaurant in Mumbra, Thane 
 - SEO metadata and schema.org structured data
 - Menu search, "Veg only" filter, sold-out dishes and optional dish photos
 - Cart with Delivery / Pickup, coupon codes (checked on the server), optional UPI payment link, order history and "Reorder last order"
+- Delivery rules by distance (editable in Admin → Settings → Delivery zones). Defaults: free delivery up to 3 km; 3-5 km minimum order ₹300; 5-8 km minimum ₹700; 8-10 km minimum ₹1200; no delivery beyond 10 km. Customers pick their distance in the cart (or tap "Use my location" when the shop latitude/longitude is set) and the order button stays locked until the minimum is met. Pickup has no minimum.
 - Hindi / English toggle for the main customer screens
 - Installable as an app (PWA)
 - **Admin panel at `/admin`** (password protected, left sidebar):

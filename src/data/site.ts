@@ -2,7 +2,7 @@ export const SITE = {
   name: "Chicken Albax",
   tagline: "Original Taste. Crispy. Fresh. Fired Up.",
   description:
-    "Chicken Albax in Mumbra, Thane - crispy fried chicken, burgers, wraps, shawarma, loaded fries and the Special Albax Platter. Open 4 PM to 12 AM, free delivery.",
+    "Chicken Albax in Mumbra, Thane - crispy fried chicken, burgers, wraps, shawarma, loaded fries and the Special Albax Platter. Open 4 PM to 12 AM, free delivery within 3 km.",
   phoneDisplay: "+91 99870 16877",
   phoneTel: "+919987016877",
   whatsapp: "https://wa.me/919987016877",

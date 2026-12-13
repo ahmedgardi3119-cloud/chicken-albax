@@ -72,7 +72,7 @@ export default function AdminOrders({
                       #{o.id} · {o.name}
                     </p>
                     <p className="text-xs text-white/50">
-                      {time(o.createdAt)} · {o.mode === "pickup" ? "Pickup" : "Delivery"} · {o.payment === "upi" ? "UPI" : "Cash"}
+                      {time(o.createdAt)} · {o.mode === "pickup" ? "Pickup" : `Delivery${o.zone ? ` (${o.zone})` : ""}`} · {o.payment === "upi" ? "UPI" : "Cash"}
                     </p>
                   </div>
                   <p className="font-display text-2xl text-brand-yellow">₹{o.total}</p>

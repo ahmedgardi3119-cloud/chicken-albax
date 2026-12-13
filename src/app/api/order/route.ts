@@ -2,6 +2,7 @@ import { put } from "@vercel/blob";
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getContent } from "@/lib/content-store";
+import { checkDelivery, zoneLabel } from "@/lib/delivery";
 import { OrderError, parseItems, priceOrder } from "@/lib/pricing";
 import { clientIp, limited } from "@/lib/ratelimit";
 
@@ -30,8 +31,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Naam, phone aur address zaroori hain." }, { status: 400 });
   }
   try {
-    const { menu, coupons } = await getContent();
+    const { menu, coupons, settings } = await getContent();
     const p = priceOrder(menu, coupons, parseItems(body.items), text(body.coupon, 20));
+    let zone = "";
+    if (mode === "delivery") {
+      const z = body.zone;
+      if (typeof z !== "number" || !Number.isInteger(z) || z < 0 || z >= settings.deliveryZones.length) {
+        throw new OrderError("Please choose your delivery distance.");
+      }
+      const c = checkDelivery(settings.deliveryZones, z, p.subtotal);
+      if (!c.ok) throw new OrderError(`Delivery from this distance needs an order of at least ₹${c.minOrder}.`);
+      zone = zoneLabel(settings.deliveryZones, z);
+    }
     const createdAt = new Date().toISOString();
     const order = {
       id: randomBytes(3).toString("hex").toUpperCase(),
@@ -41,6 +52,7 @@ export async function POST(req: Request) {
       name,
       phone,
       address: mode === "delivery" ? address : "",
+      zone,
       note: text(body.note, 200),
       ...p,
     };

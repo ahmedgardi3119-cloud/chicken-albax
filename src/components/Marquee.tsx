@@ -1,4 +1,5 @@
 import { getContent } from "@/lib/content-store";
+import { deliveryHeadline } from "@/lib/delivery";
 
 export default async function Marquee() {
   const { settings } = await getContent();
@@ -7,7 +8,7 @@ export default async function Marquee() {
     "Stacked Burgers",
     "Chicken Cheeza",
     "Loaded Fries",
-    settings.deliveryText,
+    deliveryHeadline(settings.deliveryZones),
     `Open ${settings.hours}`,
   ];
   const row = [...WORDS, ...WORDS];

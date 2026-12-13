@@ -2,6 +2,7 @@ import { Bike, Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-reac
 import Reveal from "./Reveal";
 import { getContent } from "@/lib/content-store";
 import { MAPS_EMBED, MAPS_LINK, SITE } from "@/data/site";
+import { deliveryHeadline } from "@/lib/delivery";
 
 export default async function Contact() {
   const { settings } = await getContent();
@@ -33,7 +34,7 @@ export default async function Contact() {
               <Phone size={28} className="shrink-0 text-brand-yellow" />
               <div>
                 <p className="text-xs uppercase tracking-wide text-white/80">
-                  Order now · {settings.deliveryText}
+                  Order now · {deliveryHeadline(settings.deliveryZones)}
                 </p>
                 <p className="font-display text-3xl tracking-wide">
                   {settings.phoneDisplay}

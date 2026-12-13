@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import type { SiteContent } from "@/lib/content-schema";
 import PasswordForm from "./PasswordForm";
-import { card, input, num, val, type Upd } from "./ui";
+import { Plus, Trash2 } from "lucide-react";
+import { addBtn, card, iconBtn, input, num, val, type Upd } from "./ui";
 
 export default function AdminSettings({ draft, upd }: { draft: SiteContent; upd: Upd }) {
   const s = draft.settings;
-  const [areas, setAreas] = useState(s.deliveryAreas.join(", "));
   const set = <K extends keyof SiteContent["settings"]>(k: K, v: SiteContent["settings"][K]) =>
     upd((d) => { d.settings[k] = v; });
 
@@ -29,10 +28,6 @@ export default function AdminSettings({ draft, upd }: { draft: SiteContent; upd:
           <label className="text-xs text-white/60">WhatsApp number (with 91, no +)
             <input className={input} value={s.whatsappNumber} maxLength={20} placeholder="919987016877"
               onChange={(e) => set("whatsappNumber", e.target.value)} />
-          </label>
-          <label className="text-xs text-white/60">Delivery text
-            <input className={input} value={s.deliveryText} maxLength={60}
-              onChange={(e) => set("deliveryText", e.target.value)} />
           </label>
           <label className="text-xs text-white/60">Opening hours (text shown on the site)
             <input className={input} value={s.hours} maxLength={40} placeholder="4:00 PM – 12:00 AM"
@@ -58,18 +53,54 @@ export default function AdminSettings({ draft, upd }: { draft: SiteContent; upd:
 
       <div className={`${card} space-y-3`}>
         <h2 className="font-display text-2xl uppercase tracking-wide text-brand-yellow">
-          Delivery areas
+          Delivery zones
         </h2>
-        <label className="block text-xs text-white/60">Areas (separate with commas)
-          <textarea className={input} rows={2} value={areas} placeholder="Mumbra, Kausa, Amrut Nagar"
-            onChange={(e) => {
-              setAreas(e.target.value);
-              const list = e.target.value.split(/[,\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 30);
-              upd((d) => { d.settings.deliveryAreas = list; });
-            }} />
-        </label>
+        <p className="text-xs text-white/50">
+          Delivery is free in every zone. Each zone has a minimum order. Orders below it are not accepted for that distance. The customer picks their distance in the cart. Beyond the last zone there is no delivery. A minimum of 0 means any order is accepted.
+        </p>
+        <ul className="space-y-2">
+          {s.deliveryZones.map((z, i) => (
+            <li key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+              <label className="text-xs text-white/60">
+                {i === 0 ? "Up to (km)" : `Up to (km), after ${s.deliveryZones[i - 1].km} km`}
+                <input className={input} type="number" inputMode="decimal" min={0.5} max={50} step={0.5}
+                  value={val(z.km)}
+                  onChange={(e) => upd((d) => { d.settings.deliveryZones[i].km = num(e.target.value); })} />
+              </label>
+              <label className="text-xs text-white/60">Minimum order (₹)
+                <input className={input} type="number" inputMode="numeric" min={0} step={1}
+                  value={val(z.minOrder)}
+                  onChange={(e) => upd((d) => { d.settings.deliveryZones[i].minOrder = num(e.target.value); })} />
+              </label>
+              <button type="button" className={iconBtn} aria-label="Delete zone" disabled={s.deliveryZones.length <= 1}
+                onClick={() => upd((d) => { d.settings.deliveryZones.splice(i, 1); })}>
+                <Trash2 size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className={addBtn} disabled={s.deliveryZones.length >= 6}
+          onClick={() => upd((d) => {
+            const last = d.settings.deliveryZones[d.settings.deliveryZones.length - 1];
+            d.settings.deliveryZones.push({ km: (last ? last.km : 0) + 2, minOrder: last ? last.minOrder : 0 });
+          })}>
+          <Plus size={16} /> Add zone
+        </button>
+
+        <div className="grid gap-2 border-t border-white/10 pt-3 sm:grid-cols-2">
+          <label className="text-xs text-white/60">Shop latitude (optional)
+            <input className={input} type="number" inputMode="decimal" step="any" value={s.shopLat ?? ""}
+              placeholder="e.g. 19.1700"
+              onChange={(e) => upd((d) => { d.settings.shopLat = e.target.value === "" ? null : Number(e.target.value); })} />
+          </label>
+          <label className="text-xs text-white/60">Shop longitude (optional)
+            <input className={input} type="number" inputMode="decimal" step="any" value={s.shopLng ?? ""}
+              placeholder="e.g. 73.0200"
+              onChange={(e) => upd((d) => { d.settings.shopLng = e.target.value === "" ? null : Number(e.target.value); })} />
+          </label>
+        </div>
         <p className="text-xs text-white/40">
-          If a customer's address is not in these areas, they see a gentle note. The order can still be sent. Leave empty to turn the check off.
+          Fill both to show a &quot;Use my location&quot; button in the cart. It measures the straight-line distance from the shop. To get the numbers: open Google Maps, press and hold on the shop, then copy the two numbers shown at the top. Leave empty to keep only the manual distance choice.
         </p>
       </div>
 

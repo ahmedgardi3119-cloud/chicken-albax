@@ -2,6 +2,7 @@ import { Clock, IndianRupee, MapPin, Truck } from "lucide-react";
 import Reveal from "./Reveal";
 import { SITE } from "@/data/site";
 import { getContent } from "@/lib/content-store";
+import { deliveryHeadline } from "@/lib/delivery";
 
 const PLATFORMS = [
   SITE.zomato && "Zomato",
@@ -17,7 +18,7 @@ export default async function About() {
     {
       icon: Truck,
       title: "Delivery",
-      body: `${settings.deliveryText}.${PLATFORMS.length ? ` Also on ${PLATFORMS.join(" and ")}.` : ""}`,
+      body: `${deliveryHeadline(settings.deliveryZones)}.${PLATFORMS.length ? ` Also on ${PLATFORMS.join(" and ")}.` : ""}`,
     },
   ];
   return (

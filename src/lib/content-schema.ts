@@ -27,11 +27,23 @@ export type Settings = {
   days: string;
   openHour: number;
   closeHour: number;
-  deliveryText: string;
-  deliveryAreas: string[];
+  /** delivery rings, nearest first; an order must reach `minOrder` to be delivered within `km` */
+  deliveryZones: DeliveryZone[];
+  /** shop position, optional; lets customers use "my location" to find their ring */
+  shopLat: number | null;
+  shopLng: number | null;
   upiId: string;
   upiName: string;
 };
+
+export type DeliveryZone = { km: number; minOrder: number };
+
+export const DEFAULT_ZONES: DeliveryZone[] = [
+  { km: 3, minOrder: 0 },
+  { km: 5, minOrder: 300 },
+  { km: 8, minOrder: 700 },
+  { km: 10, minOrder: 1200 },
+];
 
 export type Banner = { enabled: boolean; text: string; link: string };
 export type Review = { name: string; text: string; stars: number };
@@ -61,8 +73,9 @@ export function defaultSettings(): Settings {
     days: SITE.days,
     openHour: SITE.openHour,
     closeHour: SITE.closeHour,
-    deliveryText: "Free delivery",
-    deliveryAreas: ["Mumbra", "Kausa"],
+    deliveryZones: DEFAULT_ZONES.map((z) => ({ ...z })),
+    shopLat: null,
+    shopLng: null,
     upiId: "",
     upiName: SITE.name,
   };
@@ -285,6 +298,36 @@ function whole(v: unknown, min: number, max: number, field: string): number {
   return n;
 }
 
+function coord(v: unknown, limit: number, field: string): number | null {
+  if (v === undefined || v === null || v === "") return null;
+  const n = typeof v === "number" ? v : Number(v);
+  if (!Number.isFinite(n) || Math.abs(n) > limit) {
+    throw new ContentError(`${field}: enter a number between -${limit} and ${limit}`);
+  }
+  return Math.round(n * 1e6) / 1e6;
+}
+
+function cleanZones(v: unknown, fallback: DeliveryZone[]): DeliveryZone[] {
+  if (v === undefined || v === null) return fallback.map((z) => ({ ...z }));
+  const out = list(v, 1, 6, "Delivery zones").map((raw, i) => {
+    const o = record(raw, `Delivery zone ${i + 1}`);
+    const km = typeof o.km === "number" ? o.km : Number(o.km);
+    if (!Number.isFinite(km) || km <= 0 || km > 50) {
+      throw new ContentError(`Delivery zone ${i + 1}: distance must be more than 0 and at most 50 km`);
+    }
+    return {
+      km: Math.round(km * 10) / 10,
+      minOrder: whole(o.minOrder, 0, 100000, `Delivery zone ${i + 1} minimum order`),
+    };
+  });
+  for (let i = 1; i < out.length; i++) {
+    if (out[i].km <= out[i - 1].km) {
+      throw new ContentError("Delivery zones: each distance must be larger than the one before it");
+    }
+  }
+  return out;
+}
+
 function cleanSettings(v: unknown): Settings {
   const d = defaultSettings();
   if (v === undefined || v === null) return d;
@@ -301,9 +344,12 @@ function cleanSettings(v: unknown): Settings {
   if (upiId && !/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(upiId)) {
     throw new ContentError("Invalid UPI ID (e.g. name@okhdfcbank)");
   }
-  const areas = list(o.deliveryAreas ?? [], 0, 30, "delivery areas").map((a, i) =>
-    text(a, 30, `area ${i + 1}`, true),
-  );
+  const zones = cleanZones(o.deliveryZones, d.deliveryZones);
+  const shopLat = coord(o.shopLat, 90, "Shop latitude");
+  const shopLng = coord(o.shopLng, 180, "Shop longitude");
+  if ((shopLat === null) !== (shopLng === null)) {
+    throw new ContentError("Shop location: fill both latitude and longitude, or leave both empty");
+  }
   return {
     phoneDisplay: text(o.phoneDisplay, 30, "Phone (displayed)", true),
     phoneTel,
@@ -312,8 +358,9 @@ function cleanSettings(v: unknown): Settings {
     days: text(o.days, 40, "Days", true),
     openHour: whole(o.openHour, 0, 23, "Opening hour"),
     closeHour: whole(o.closeHour, 1, 24, "Closing hour"),
-    deliveryText: text(o.deliveryText, 60, "Delivery text", true),
-    deliveryAreas: areas,
+    deliveryZones: zones,
+    shopLat,
+    shopLng,
     upiId,
     upiName: text(o.upiName, 40, "UPI name") || d.upiName,
   };

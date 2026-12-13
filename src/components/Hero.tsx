@@ -5,6 +5,7 @@ import OpenStatus from "./OpenStatus";
 import OfferBanner from "./OfferBanner";
 import { getContent } from "@/lib/content-store";
 import { T } from "@/context/LangContext";
+import { deliveryHeadline } from "@/lib/delivery";
 
 export default async function Hero() {
   const { settings, banner } = await getContent();
@@ -108,7 +109,7 @@ export default async function Hero() {
             </li>
             <li className="flex items-center gap-2">
               <Truck size={16} className="text-brand-yellow" />
-              {settings.deliveryText}
+              {deliveryHeadline(settings.deliveryZones)}
             </li>
             <li className="flex items-center gap-2">
               <MapPin size={16} className="text-brand-yellow" />

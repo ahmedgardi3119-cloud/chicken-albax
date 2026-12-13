@@ -7,6 +7,7 @@ export type StoredOrder = {
   name: string;
   phone: string;
   address: string;
+  zone?: string;
   note: string;
   coupon: string;
   discount: number;
