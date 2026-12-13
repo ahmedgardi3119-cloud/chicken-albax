@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getContent } from "@/lib/content-store";
-import { checkDelivery, zoneLabel } from "@/lib/delivery";
+import { checkDelivery, distanceFromShop, validLatLng, zoneIndexFor, zoneLabel } from "@/lib/delivery";
 import { OrderError, parseItems, priceOrder } from "@/lib/pricing";
 import { clientIp, limited } from "@/lib/ratelimit";
 
@@ -34,14 +34,19 @@ export async function POST(req: Request) {
     const { menu, coupons, settings } = await getContent();
     const p = priceOrder(menu, coupons, parseItems(body.items), text(body.coupon, 20));
     let zone = "";
+    let distanceKm = 0;
+    let map = "";
     if (mode === "delivery") {
-      const z = body.zone;
-      if (typeof z !== "number" || !Number.isInteger(z) || z < 0 || z >= settings.deliveryZones.length) {
-        throw new OrderError("Please choose your delivery distance.");
-      }
+      if (!validLatLng(body.lat, body.lng)) throw new OrderError("We need your location to check the delivery distance.");
+      const lat = body.lat as number;
+      const lng = body.lng as number;
+      distanceKm = Math.round(distanceFromShop(settings.shopLat, settings.shopLng, lat, lng) * 10) / 10;
+      const z = zoneIndexFor(settings.deliveryZones, distanceFromShop(settings.shopLat, settings.shopLng, lat, lng));
+      if (z < 0) throw new OrderError("This address is outside our delivery range.");
       const c = checkDelivery(settings.deliveryZones, z, p.subtotal);
       if (!c.ok) throw new OrderError(`Delivery from this distance needs an order of at least ₹${c.minOrder}.`);
       zone = zoneLabel(settings.deliveryZones, z);
+      map = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
     }
     const createdAt = new Date().toISOString();
     const order = {
@@ -53,6 +58,8 @@ export async function POST(req: Request) {
       phone,
       address: mode === "delivery" ? address : "",
       zone,
+      distanceKm,
+      map,
       note: text(body.note, 200),
       ...p,
     };

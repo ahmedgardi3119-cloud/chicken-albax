@@ -49,3 +49,18 @@ export function checkDelivery(zones: DeliveryZone[], zone: number, subtotal: num
   if (subtotal >= z.minOrder) return { ok: true };
   return { ok: false, minOrder: z.minOrder, short: z.minOrder - subtotal };
 }
+
+export type Fix = { lat: number; lng: number; source: "gps" | "address"; q?: string };
+
+/** Straight-line distance in km from the shop to a customer position. */
+export function distanceFromShop(shopLat: number, shopLng: number, lat: number, lng: number): number {
+  return haversineKm(shopLat, shopLng, lat, lng);
+}
+
+export function validLatLng(lat: unknown, lng: unknown): lat is number {
+  return (
+    typeof lat === "number" && typeof lng === "number" &&
+    Number.isFinite(lat) && Number.isFinite(lng) &&
+    Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+  );
+}

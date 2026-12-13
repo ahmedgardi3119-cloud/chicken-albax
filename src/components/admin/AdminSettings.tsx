@@ -56,7 +56,7 @@ export default function AdminSettings({ draft, upd }: { draft: SiteContent; upd:
           Delivery zones
         </h2>
         <p className="text-xs text-white/50">
-          Delivery is free in every zone. Each zone has a minimum order. Orders below it are not accepted for that distance. The customer picks their distance in the cart. Beyond the last zone there is no delivery. A minimum of 0 means any order is accepted.
+          Delivery is free in every zone. The cart measures each customer&apos;s distance from the shop automatically (from their shared location, or from the address they type) and applies the minimum order of that zone. Orders below it are not accepted for delivery. Beyond the last zone there is no delivery. A minimum of 0 means any order is accepted.
         </p>
         <ul className="space-y-2">
           {s.deliveryZones.map((z, i) => (
@@ -88,19 +88,17 @@ export default function AdminSettings({ draft, upd }: { draft: SiteContent; upd:
         </button>
 
         <div className="grid gap-2 border-t border-white/10 pt-3 sm:grid-cols-2">
-          <label className="text-xs text-white/60">Shop latitude (optional)
-            <input className={input} type="number" inputMode="decimal" step="any" value={s.shopLat ?? ""}
-              placeholder="e.g. 19.1700"
-              onChange={(e) => upd((d) => { d.settings.shopLat = e.target.value === "" ? null : Number(e.target.value); })} />
+          <label className="text-xs text-white/60">Shop latitude
+            <input className={input} type="number" inputMode="decimal" step="any" value={val(s.shopLat)}
+              onChange={(e) => upd((d) => { d.settings.shopLat = num(e.target.value); })} />
           </label>
-          <label className="text-xs text-white/60">Shop longitude (optional)
-            <input className={input} type="number" inputMode="decimal" step="any" value={s.shopLng ?? ""}
-              placeholder="e.g. 73.0200"
-              onChange={(e) => upd((d) => { d.settings.shopLng = e.target.value === "" ? null : Number(e.target.value); })} />
+          <label className="text-xs text-white/60">Shop longitude
+            <input className={input} type="number" inputMode="decimal" step="any" value={val(s.shopLng)}
+              onChange={(e) => upd((d) => { d.settings.shopLng = num(e.target.value); })} />
           </label>
         </div>
         <p className="text-xs text-white/40">
-          Fill both to show a &quot;Use my location&quot; button in the cart. It measures the straight-line distance from the shop. To get the numbers: open Google Maps, press and hold on the shop, then copy the two numbers shown at the top. Leave empty to keep only the manual distance choice.
+          The delivery circles are drawn around this point. Check it: open Google Maps, press and hold exactly on your shop, then copy the two numbers shown at the top and paste them here. The distance to each customer is a straight line on the map.
         </p>
       </div>
 

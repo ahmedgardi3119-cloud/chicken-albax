@@ -29,9 +29,9 @@ export type Settings = {
   closeHour: number;
   /** delivery rings, nearest first; an order must reach `minOrder` to be delivered within `km` */
   deliveryZones: DeliveryZone[];
-  /** shop position, optional; lets customers use "my location" to find their ring */
-  shopLat: number | null;
-  shopLng: number | null;
+  /** shop position; delivery distance is measured from here */
+  shopLat: number;
+  shopLng: number;
   upiId: string;
   upiName: string;
 };
@@ -74,8 +74,9 @@ export function defaultSettings(): Settings {
     openHour: SITE.openHour,
     closeHour: SITE.closeHour,
     deliveryZones: DEFAULT_ZONES.map((z) => ({ ...z })),
-    shopLat: null,
-    shopLng: null,
+    // Central Heights, MM Valley Road, Kausa, Mumbra (from a public listing; the owner can correct it in admin)
+    shopLat: 19.171554,
+    shopLng: 73.027779,
     upiId: "",
     upiName: SITE.name,
   };
@@ -345,11 +346,9 @@ function cleanSettings(v: unknown): Settings {
     throw new ContentError("Invalid UPI ID (e.g. name@okhdfcbank)");
   }
   const zones = cleanZones(o.deliveryZones, d.deliveryZones);
-  const shopLat = coord(o.shopLat, 90, "Shop latitude");
-  const shopLng = coord(o.shopLng, 180, "Shop longitude");
-  if ((shopLat === null) !== (shopLng === null)) {
-    throw new ContentError("Shop location: fill both latitude and longitude, or leave both empty");
-  }
+  // missing in older saves: use the default shop position
+  const shopLat = coord(o.shopLat, 90, "Shop latitude") ?? d.shopLat;
+  const shopLng = coord(o.shopLng, 180, "Shop longitude") ?? d.shopLng;
   return {
     phoneDisplay: text(o.phoneDisplay, 30, "Phone (displayed)", true),
     phoneTel,

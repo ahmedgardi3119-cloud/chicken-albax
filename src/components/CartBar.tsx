@@ -8,7 +8,8 @@ import { useCart, type CartLine } from "@/context/CartContext";
 import OrderHistory from "@/components/OrderHistory";
 import { T, useT } from "@/context/LangContext";
 import { readProfile, saveOrder, saveProfile } from "@/lib/history";
-import { checkDelivery, haversineKm, zoneIndexFor, zoneLabel, zoneLabelHi } from "@/lib/delivery";
+import { checkDelivery, distanceFromShop, zoneIndexFor, zoneLabel, zoneLabelHi, type Fix } from "@/lib/delivery";
+import { geocodeAddress } from "@/lib/geocode";
 
 type Mode = "delivery" | "pickup";
 type Pay = "cod" | "upi";
@@ -21,7 +22,7 @@ function buildMessage(
   total: number,
   mode: Mode,
   pay: Pay,
-  distance: string,
+  distance: { km: number; zone: string; fix: Fix } | null,
   name: string,
   address: string,
   phone: string,
@@ -43,7 +44,10 @@ function buildMessage(
   parts.push(`*Total: ₹${total}*`);
   const extra: string[] = [];
   extra.push(`Order type: ${mode === "pickup" ? "PICKUP (customer will collect)" : "DELIVERY"}`);
-  if (mode === "delivery" && distance) extra.push(`Delivery distance: ${distance} (free delivery)`);
+  if (mode === "delivery" && distance) {
+    extra.push(`Delivery distance: ${distance.km.toFixed(1)} km (${distance.zone}, free delivery)`);
+    extra.push(`Map: https://www.google.com/maps?q=${distance.fix.lat.toFixed(6)},${distance.fix.lng.toFixed(6)}`);
+  }
   extra.push(`Payment: ${pay === "upi" ? "UPI (screenshot will be sent here)" : mode === "pickup" ? "Pay at shop" : "Cash on delivery"}`);
   extra.push(`Name: ${name.trim()}`);
   extra.push(`Phone: ${phone}`);
@@ -81,17 +85,26 @@ export default function CartBar() {
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
   const [tried, setTried] = useState(false);
-  const [zone, setZone] = useState<number | null>(null);
-  const [geoMsg, setGeoMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [geoBusy, setGeoBusy] = useState(false);
+  const [rawFix, setFix] = useState<Fix | null>(null);
+  const [locBusy, setLocBusy] = useState(false);
+  const [locErr, setLocErr] = useState<"denied" | "notfound" | "network" | null>(null);
 
   const nameOk = name.trim().length > 0;
   const addressOk = mode === "pickup" || address.trim().length > 0;
   const phoneClean = cleanPhone(phone);
   const phoneOk = phoneClean !== null;
   const zones = settings.deliveryZones;
-  const distanceCheck = mode === "delivery" && zone !== null ? checkDelivery(zones, zone, total) : null;
-  const distanceOk = mode === "pickup" || (zone !== null && distanceCheck !== null && distanceCheck.ok);
+  // distance from the shop to the customer, measured as a straight line on the map
+  // an address-based position only counts while the address still matches what it was found from
+  const fix: Fix | null =
+    rawFix && (rawFix.source === "gps" || rawFix.q === address.trim()) ? rawFix : null;
+  const km = fix ? distanceFromShop(settings.shopLat, settings.shopLng, fix.lat, fix.lng) : null;
+  const zone = km !== null ? zoneIndexFor(zones, km) : null; // -1 = outside the last circle
+  const inRange = zone !== null && zone >= 0;
+  const zoneIdx: number = zone !== null && zone >= 0 ? zone : 0;
+  const maxKm = zones[zones.length - 1]?.km ?? 0;
+  const distanceCheck = mode === "delivery" && inRange ? checkDelivery(zones, zoneIdx, total) : null;
+  const distanceOk = mode === "pickup" || (distanceCheck !== null && distanceCheck.ok);
   const formOk = nameOk && addressOk && phoneOk && distanceOk;
 
   const discount = applied ? Math.min(applied.discount, total) : 0;
@@ -99,47 +112,59 @@ export default function CartBar() {
   const upiOn = settings.upiId.trim().length > 0;
   const payMode: Pay = upiOn ? pay : "cod";
 
-  const canLocate = settings.shopLat !== null && settings.shopLng !== null;
-  const maxKm = zones[zones.length - 1]?.km ?? 0;
-
-  function locateMe() {
-    if (settings.shopLat === null || settings.shopLng === null || !navigator.geolocation) {
-      setGeoMsg({ ok: false, text: t("Location is not available. Please choose your distance below.", "लोकेशन उपलब्ध नहीं है। कृपया नीचे से दूरी चुनें।") });
+  function shareLocation() {
+    if (!navigator.geolocation) {
+      setLocErr("denied");
       return;
     }
-    const shopLat = settings.shopLat;
-    const shopLng = settings.shopLng;
-    setGeoBusy(true);
+    setLocBusy(true);
+    setLocErr(null);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setGeoBusy(false);
-        const km = haversineKm(shopLat, shopLng, pos.coords.latitude, pos.coords.longitude);
-        const idx = zoneIndexFor(zones, km);
-        const shown = km.toFixed(1);
-        if (idx < 0) {
-          setZone(null);
-          setGeoMsg({
-            ok: false,
-            text: t(
-              `You are about ${shown} km away. We deliver up to ${maxKm} km. You can choose Pickup instead.`,
-              `आप लगभग ${shown} किमी दूर हैं। हम ${maxKm} किमी तक डिलीवरी करते हैं। आप पिकअप चुन सकते हैं।`
-            ),
-          });
-        } else {
-          setZone(idx);
-          setGeoMsg({
-            ok: true,
-            text: t(`About ${shown} km from us (straight line). Distance set.`, `हमसे लगभग ${shown} किमी (सीधी दूरी)। दूरी चुन ली गई।`),
-          });
-        }
+        setLocBusy(false);
+        setFix({ lat: pos.coords.latitude, lng: pos.coords.longitude, source: "gps" });
       },
       () => {
-        setGeoBusy(false);
-        setGeoMsg({ ok: false, text: t("Could not get your location. Please choose your distance below.", "आपकी लोकेशन नहीं मिली। कृपया नीचे से दूरी चुनें।") });
+        setLocBusy(false);
+        setLocErr("denied");
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
     );
   }
+
+  // no shared location: find the typed address on the map after the customer stops typing
+  const lookupAddress = fix?.source === "gps" ? "" : address.trim();
+  useEffect(() => {
+    if (mode !== "delivery" || lookupAddress.length < 8) {
+      setFix((f) => (f?.source === "address" ? null : f));
+      return;
+    }
+    const ctl = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setLocBusy(true);
+      setLocErr(null);
+      try {
+        const hit = await geocodeAddress(lookupAddress, { lat: settings.shopLat, lng: settings.shopLng }, ctl.signal);
+        if (ctl.signal.aborted) return;
+        if (hit) setFix({ ...hit, source: "address", q: lookupAddress });
+        else {
+          setFix(null);
+          setLocErr("notfound");
+        }
+      } catch {
+        if (ctl.signal.aborted) return;
+        setFix(null);
+        setLocErr("network");
+      } finally {
+        if (!ctl.signal.aborted) setLocBusy(false);
+      }
+    }, 1200);
+    return () => {
+      ctl.abort();
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lookupAddress, mode, settings.shopLat, settings.shopLng]);
 
   // fill in name / phone / address saved from a previous order
   useEffect(() => {
@@ -206,7 +231,7 @@ export default function CartBar() {
   const href =
     count > 0 && formOk
       ? `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(
-          buildMessage(lines, total, applied, payable, mode, payMode, zone !== null ? zoneLabel(zones, zone) : "", name, address, phoneClean ?? phone, note)
+          buildMessage(lines, total, applied, payable, mode, payMode, fix && km !== null && inRange ? { km, zone: zoneLabel(zones, zoneIdx), fix } : null, name, address, phoneClean ?? phone, note)
         )}`
       : undefined;
 
@@ -227,7 +252,8 @@ export default function CartBar() {
           items: lines.map((l) => ({ key: l.key, qty: l.qty })),
           coupon: applied?.code ?? "",
           mode,
-          zone,
+          lat: fix?.lat,
+          lng: fix?.lng,
           payment: payMode,
           name: name.trim(),
           phone: phoneClean,
@@ -409,54 +435,76 @@ export default function CartBar() {
                     {mode === "delivery" && (
                       <div id="order-distance" tabIndex={-1} className="space-y-2 rounded-xl bg-white/5 p-3 outline-none">
                         <p className="text-sm font-semibold">
-                          <T en="How far are you from us?" hi="आप हमसे कितनी दूर हैं?" />
+                          <T en="Delivery distance" hi="डिलीवरी की दूरी" />
                         </p>
-                        {canLocate && (
+                        <ul className="space-y-0.5 text-xs text-white/70">
+                          {zones.map((z, i) => (
+                            <li key={`${z.km}-${i}`} className={inRange && zone === i ? "font-bold text-brand-yellow" : ""}>
+                              {t(zoneLabel(zones, i), zoneLabelHi(zones, i))}:{" "}
+                              {z.minOrder > 0
+                                ? t(`free delivery, minimum order ₹${z.minOrder}`, `फ्री डिलीवरी, कम से कम ₹${z.minOrder} का ऑर्डर`)
+                                : t("free delivery", "फ्री डिलीवरी")}
+                            </li>
+                          ))}
+                        </ul>
+                        <button
+                          type="button"
+                          onClick={shareLocation}
+                          disabled={locBusy}
+                          className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50"
+                        >
+                          <LocateFixed size={14} />{" "}
+                          {locBusy ? t("Finding...", "खोज रहे हैं...") : fix?.source === "gps" ? t("Update my location", "लोकेशन दोबारा लें") : t("Share my location", "मेरी लोकेशन शेयर करें")}
+                        </button>
+                        {fix?.source === "gps" && (
                           <button
                             type="button"
-                            onClick={locateMe}
-                            disabled={geoBusy}
-                            className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50"
+                            onClick={() => setFix(null)}
+                            className="ml-3 text-xs text-white/60 underline"
                           >
-                            <LocateFixed size={14} /> {geoBusy ? t("Finding...", "खोज रहे हैं...") : t("Use my location", "मेरी लोकेशन इस्तेमाल करें")}
+                            {t("Use my typed address instead", "टाइप किया हुआ पता इस्तेमाल करें")}
                           </button>
                         )}
-                        {geoMsg && <p className={`text-xs ${geoMsg.ok ? "text-green-400" : "text-brand-yellow"}`}>{geoMsg.text}</p>}
-                        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Distance">
-                          {zones.map((z, i) => (
-                            <button
-                              key={`${z.km}-${i}`}
-                              type="button"
-                              role="radio"
-                              aria-checked={zone === i}
-                              onClick={() => {
-                                setZone(i);
-                                setGeoMsg(null);
-                              }}
-                              className={`rounded-lg px-3 py-2 text-left text-sm ${
-                                zone === i ? "bg-brand-yellow text-brand-charcoal" : "bg-white/10 text-white"
-                              }`}
-                            >
-                              <span className="block font-semibold">{t(zoneLabel(zones, i), zoneLabelHi(zones, i))}</span>
-                              <span className="block text-xs opacity-80">
-                                {z.minOrder > 0
-                                  ? t(`Free delivery, min ₹${z.minOrder}`, `फ्री डिलीवरी, कम से कम ₹${z.minOrder}`)
-                                  : t("Free delivery", "फ्री डिलीवरी")}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                        <p className="text-[11px] text-white/50">
-                          {t(`We deliver up to ${maxKm} km. Pick the closest match, or choose Pickup.`, `हम ${maxKm} किमी तक डिलीवरी करते हैं। सबसे पास की दूरी चुनें, या पिकअप चुनें।`)}
-                        </p>
-                        {tried && zone === null && (
-                          <p className="text-xs text-red-400">{t("Please choose your distance.", "कृपया अपनी दूरी चुनें।")}</p>
+                        {locBusy && !fix && <p className="text-xs text-white/60">{t("Finding you on the map...", "मैप पर आपको ढूंढ रहे हैं...")}</p>}
+                        {locErr === "denied" && !fix && (
+                          <p className="text-xs text-brand-yellow">
+                            {t("Location permission was not given. Allow location, or type your full address with a landmark.", "लोकेशन की अनुमति नहीं मिली। लोकेशन की अनुमति दें, या लैंडमार्क के साथ पूरा पता लिखें।")}
+                          </p>
+                        )}
+                        {locErr === "notfound" && !fix && (
+                          <p className="text-xs text-brand-yellow">
+                            {t("We could not find this address on the map. Add a landmark, or tap Share my location.", "यह पता मैप पर नहीं मिला। लैंडमार्क जोड़ें, या मेरी लोकेशन शेयर करें दबाएं।")}
+                          </p>
+                        )}
+                        {locErr === "network" && !fix && (
+                          <p className="text-xs text-brand-yellow">
+                            {t("Could not check the address (network problem). Tap Share my location.", "पता जांच नहीं सके (नेटवर्क समस्या)। मेरी लोकेशन शेयर करें दबाएं।")}
+                          </p>
+                        )}
+                        {fix && km !== null && inRange && (
+                          <p className="text-xs text-green-400">
+                            {t(
+                              `You are about ${km.toFixed(1)} km from us${fix.source === "address" ? " (from your address)" : ""}: ${zoneLabel(zones, zoneIdx)} zone.`,
+                              `आप हमसे लगभग ${km.toFixed(1)} किमी दूर हैं${fix.source === "address" ? " (आपके पते से)" : ""}: ${zoneLabelHi(zones, zoneIdx)} ज़ोन।`
+                            )}
+                          </p>
+                        )}
+                        {fix && km !== null && zone === -1 && (
+                          <p className="rounded-lg bg-red-500/15 p-2 text-xs text-red-300">
+                            {t(
+                              `You are about ${km.toFixed(1)} km away. We deliver up to ${maxKm} km only. Please choose Pickup${fix.source === "address" ? ", or tap Share my location if this address is wrong" : ""}.`,
+                              `आप लगभग ${km.toFixed(1)} किमी दूर हैं। हम सिर्फ़ ${maxKm} किमी तक डिलीवरी करते हैं। कृपया पिकअप चुनें${fix.source === "address" ? ", या पता गलत है तो मेरी लोकेशन शेयर करें दबाएं" : ""}।`
+                            )}
+                          </p>
+                        )}
+                        {tried && !fix && !locBusy && (
+                          <p className="text-xs text-red-400">{t("We need your location or address to check the delivery distance.", "डिलीवरी की दूरी जांचने के लिए आपकी लोकेशन या पता चाहिए।")}</p>
                         )}
                         {distanceCheck && !distanceCheck.ok && (
                           <p className="rounded-lg bg-red-500/15 p-2 text-xs text-red-300">
                             {t(
-                              `Delivery within ${zone !== null ? zoneLabel(zones, zone) : ""} needs an order of at least ₹${distanceCheck.minOrder}. Add ₹${distanceCheck.short} more, or choose Pickup.`,
-                              `${zone !== null ? zoneLabelHi(zones, zone) : ""} की डिलीवरी के लिए कम से कम ₹${distanceCheck.minOrder} का ऑर्डर चाहिए। ₹${distanceCheck.short} और जोड़ें, या पिकअप चुनें।`
+                              `Delivery within ${zoneLabel(zones, zoneIdx)} needs an order of at least ₹${distanceCheck.minOrder}. Add ₹${distanceCheck.short} more, or choose Pickup.`,
+                              `${zoneLabelHi(zones, zoneIdx)} की डिलीवरी के लिए कम से कम ₹${distanceCheck.minOrder} का ऑर्डर चाहिए। ₹${distanceCheck.short} और जोड़ें, या पिकअप चुनें।`
                             )}
                           </p>
                         )}

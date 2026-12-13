@@ -8,6 +8,8 @@ export type StoredOrder = {
   phone: string;
   address: string;
   zone?: string;
+  distanceKm?: number;
+  map?: string;
   note: string;
   coupon: string;
   discount: number;

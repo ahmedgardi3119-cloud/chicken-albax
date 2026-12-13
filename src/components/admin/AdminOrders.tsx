@@ -72,7 +72,7 @@ export default function AdminOrders({
                       #{o.id} · {o.name}
                     </p>
                     <p className="text-xs text-white/50">
-                      {time(o.createdAt)} · {o.mode === "pickup" ? "Pickup" : `Delivery${o.zone ? ` (${o.zone})` : ""}`} · {o.payment === "upi" ? "UPI" : "Cash"}
+                      {time(o.createdAt)} · {o.mode === "pickup" ? "Pickup" : `Delivery${o.zone ? ` (${o.distanceKm ?? ""} km, ${o.zone})` : ""}`} · {o.payment === "upi" ? "UPI" : "Cash"}
                     </p>
                   </div>
                   <p className="font-display text-2xl text-brand-yellow">₹{o.total}</p>
@@ -88,7 +88,19 @@ export default function AdminOrders({
                 {o.discount > 0 && (
                   <p className="text-xs text-green-400">Coupon {o.coupon}: -₹{o.discount} (subtotal ₹{o.subtotal})</p>
                 )}
-                {o.address && <p className="text-xs text-white/70">Address: {o.address}</p>}
+                {o.address && (
+                  <p className="text-xs text-white/70">
+                    Address: {o.address}
+                    {o.map && (
+                      <>
+                        {" "}
+                        <a href={o.map} target="_blank" rel="noopener noreferrer" className="text-brand-yellow underline">
+                          Open on map
+                        </a>
+                      </>
+                    )}
+                  </p>
+                )}
                 {o.note && <p className="text-xs text-white/70">Note: {o.note}</p>}
                 <div className="flex items-center gap-2">
                   <a href={`tel:+91${o.phone}`} className={iconBtn} aria-label="Call">
